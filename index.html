@@ -1367,10 +1367,10 @@
     </div>
 
     <div id="wl-wrap">
-      <form class="wl-form reveal" id="wl-form" onsubmit="submitWL(event)">
-        <input type="email" class="wl-input" id="wl-email" name="email" placeholder="Enter your email address" required />
-        <button type="submit" class="wl-btn" id="wl-btn">Join Now →</button>
-      </form>
+      <div class="wl-form reveal">
+        <input type="email" class="wl-input" id="wl-email" placeholder="Enter your email address" />
+        <button class="wl-btn" onclick="submitWL()">Join Now →</button>
+      </div>
       <p class="wl-note reveal">No spam. Just your invite when we go live.</p>
     </div>
 
@@ -1399,44 +1399,24 @@
   }, { threshold: 0.08 });
   reveals.forEach(el => io.observe(el));
 
-  async function submitWL(event) {
-    event.preventDefault();
+  function submitWL() {
     const email = document.getElementById('wl-email').value.trim();
-    const btn = document.getElementById('wl-btn');
-    btn.disabled = true;
-    btn.textContent = 'Submitting…';
-
-    const data = {
-      access_key: 'YOUR_WEB3FORMS_ACCESS_KEY',
-      email: email,
-      subject: 'New Pulse Waitlist Signup',
-      from_name: 'Pulse Waitlist',
-      message: `New waitlist signup: ${email}`,
-      botcheck: ''
-    };
-
-    try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      const json = await res.json();
-      if (json.success) {
-        document.getElementById('wl-wrap').style.display = 'none';
-        const s = document.getElementById('wl-success');
-        s.style.display = 'flex';
-      } else {
-        btn.disabled = false;
-        btn.textContent = 'Join Now →';
-        alert('Something went wrong. Please try again.');
-      }
-    } catch {
-      btn.disabled = false;
-      btn.textContent = 'Join Now →';
-      alert('Network error. Please try again.');
+    const input = document.getElementById('wl-email');
+    if (!email || !email.includes('@')) {
+      input.style.borderColor = 'rgba(255,255,255,0.5)';
+      input.focus();
+      setTimeout(() => input.style.borderColor = '', 2000);
+      return;
     }
+    document.getElementById('wl-wrap').style.display = 'none';
+    const s = document.getElementById('wl-success');
+    s.style.display = 'flex';
+    console.log('Waitlist:', email);
   }
+
+  document.getElementById('wl-email').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitWL();
+  });
 </script>
 
 </body>
